@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Church Outreach | DARKATEAM</title>
+<meta name="theme-color" content="#1d4ed8">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
+<style>
+:root{
+ --bg:#f4f6fa;--panel:#ffffff;--panel2:#f1f4f9;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#1d4ed8;--accent2:#dbeafe;
+ --ver:#16a34a;--prov:#d97706;--unv:#94a3b8;--opp:#dc2626;--visit:#2563eb;--follow:#7c3aed;--me:#0ea5e9;
+ --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.06);--r:12px}
+@media (prefers-color-scheme:dark){:root{
+ --bg:#0b1220;--panel:#111a2b;--panel2:#18243a;--line:#24324a;--text:#e5edf7;--muted:#8fa3bd;--accent:#60a5fa;--accent2:#1e3a5f;--shadow:0 1px 2px rgba(0,0,0,.3)}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+[hidden]{display:none!important}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer;font-size:13px;white-space:nowrap;text-decoration:none;color:var(--text)}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.on{background:var(--me);border-color:var(--me);color:#fff}
+.btn.danger{color:var(--opp)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.sel,.inp{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;min-width:0}
+.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;white-space:nowrap;line-height:18px}
+.b-Verified{background:#dcfce7;color:#166534}.b-Provisional{background:#fef3c7;color:#92400e}.b-Unverified{background:#e2e8f0;color:#334155}
+.b-opp{background:#fee2e2;color:#991b1b}.b-visit{background:#dbeafe;color:#1e40af}.b-follow{background:#ede9fe;color:#5b21b6}.b-prop{background:var(--panel2);color:var(--muted)}
+@media (prefers-color-scheme:dark){.b-Verified{background:#14532d;color:#bbf7d0}.b-Provisional{background:#78350f;color:#fde68a}.b-Unverified{background:#334155;color:#e2e8f0}.b-opp{background:#7f1d1d;color:#fecaca}.b-visit{background:#1e3a8a;color:#bfdbfe}.b-follow{background:#4c1d95;color:#ddd6fe}}
+
+/* login */
+.screen{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:32px 28px;max-width:380px;width:100%;text-align:center}
+.login-card h1{font-size:20px;margin:12px 0 4px}
+.logo{width:48px;height:48px;border-radius:12px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.gbtn{margin-top:20px;width:100%;justify-content:center;padding:10px;font-size:15px}
+
+/* app */
+#app{height:100%;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:32px;height:32px;font-size:14px;border-radius:9px}
+.brand b{font-size:15px;display:block}
+.brand small{color:var(--muted);font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.stat{background:var(--panel2);border-radius:10px;padding:3px 10px;text-align:center;cursor:pointer;border:1px solid transparent}
+.stat:hover{border-color:var(--accent)}
+.stat b{display:block;font-size:15px}
+.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.stat.opp b{color:var(--opp)}
+.user{position:relative}
+.avatar{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);cursor:pointer;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;padding:0}
+.avatar img{width:100%;height:100%}
+.menu{position:absolute;right:0;top:40px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);min-width:220px;z-index:3000;padding:6px}
+.menu .who{padding:6px 10px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:12px}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:6px;cursor:pointer}
+.menu button:hover{background:var(--panel2)}
+.banner{background:#fef9c3;color:#713f12;padding:8px 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media (prefers-color-scheme:dark){.banner{background:#422006;color:#fde68a}}
+
+.layout{flex:1;display:grid;grid-template-columns:420px 1fr;min-height:0}
+.side{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);border-right:1px solid var(--line)}
+.tools{padding:10px 12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row > label{font-size:11px;color:var(--muted);text-transform:uppercase;width:44px;flex:none}
+.search{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);min-width:0}
+.filters{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;user-select:none}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.opp.on{background:var(--opp);border-color:var(--opp)}
+.fcount{background:var(--accent);color:#fff;border-radius:999px;padding:0 6px;font-size:11px}
+.status{padding:6px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.list{flex:1;overflow:auto;min-height:0}
+.card{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:10px}
+.card:hover{background:var(--panel2)}
+.card.sel{background:var(--accent2)}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
+.card .t{font-weight:600}
+.card .a{font-size:12px;color:var(--muted)}
+.card .m{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.card .r{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);white-space:nowrap}
+.card .r b{display:block;color:var(--text);font-size:13px}
+.more{padding:12px;text-align:center}
+.mapPane{position:relative;min-height:0}
+#map{position:absolute;inset:0}
+.legend{background:var(--panel);color:var(--text);padding:8px 10px;border-radius:10px;box-shadow:var(--shadow);font-size:12px;line-height:1.7}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend i.ring{background:transparent!important;border:2.5px solid}
+.cl{background:rgba(29,78,216,.88);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;border:3px solid rgba(255,255,255,.95);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.cl.o{border-color:#dc2626}
+.nearctl{background:#fff}.nearctl select{border:0;padding:7px 6px;font-size:13px;background:#fff;color:#111;border-radius:4px}
+.locbtn{background:#fff;color:#111;border:none;width:34px;height:34px;font-size:18px;line-height:34px;text-align:center;cursor:pointer}
+.locbtn.on{background:var(--me);color:#fff}
+.me-dot{width:16px;height:16px;border-radius:50%;background:var(--me);border:3px solid #fff;box-shadow:0 0 0 2px rgba(14,165,233,.45)}
+.pick-mode #map{cursor:crosshair}
+.leaflet-popup-content{font-size:13px;margin:10px 12px}
+.pop b{font-size:14px}
+.pop .acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.pop .acts a{font-size:12px;padding:3px 8px;border:1px solid #cbd5e1;border-radius:6px;text-decoration:none;color:#1d4ed8;background:#fff}
+.tabbar{display:none}
+
+/* modal / sheet */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:4000;padding:16px}
+.modal.show{display:flex}
+.sheet{background:var(--panel);border-radius:16px;max-width:780px;width:100%;max-height:92vh;overflow:auto;box-shadow:var(--shadow)}
+.sh-head{position:sticky;top:0;background:var(--panel);padding:16px 18px 10px;border-bottom:1px solid var(--line);z-index:1}
+.sh-head h3{margin:0;font-size:18px}
+.sh-body{padding:14px 18px 20px}
+.x{float:right;margin-left:8px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 16px;margin:4px 0 12px}
+.facts div span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.box{background:var(--panel2);border-radius:10px;padding:10px 12px;margin:10px 0}
+.box h4{margin:0 0 8px;font-size:13px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.form label{font-size:11px;color:var(--muted);display:block;margin-bottom:2px;text-transform:uppercase}
+.form .inp,.form .sel{width:100%}
+.form textarea{grid-column:1/-1;min-height:80px;width:100%;resize:vertical}
+.hist{font-size:12px;margin:0;padding-left:16px}
+.hist li{margin:3px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl td,.tbl th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 14px;border-radius:10px;z-index:5000;font-size:13px;display:none;max-width:90vw;text-align:center}
+
+@media (max-width:860px){
+ .topbar{padding:8px 10px;gap:8px}
+ .stats{order:3;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto}
+ .stat{flex:1;min-width:58px;padding:2px 4px}
+ .stat span{font-size:9px;letter-spacing:0}
+ .stat b{font-size:14px}
+ .row > label{width:auto;min-width:40px}
+ .user{margin-left:auto}
+ .layout{grid-template-columns:1fr;position:relative}
+ .side,.mapPane{grid-area:1/1;border:0}
+ body[data-tab=map] .side{visibility:hidden}
+ body[data-tab=list] .mapPane{visibility:hidden}
+ .tabbar{display:flex;border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar button{flex:1;background:none;border:0;padding:10px;font-weight:600;color:var(--muted);cursor:pointer}
+ .tabbar button.on{color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
+ .modal{padding:0;align-items:flex-end}
+ .sheet{border-radius:16px 16px 0 0;max-height:94vh}
+ .chip{padding:5px 11px;font-size:13px}
+ .btn{padding:8px 12px}
+ .legend{font-size:11px;padding:6px 8px}
+}
+</style>
+</head>
+<body data-tab="map">
+
+<div id="login" class="screen" hidden>
+ <div class="login-card">
+  <div class="logo">D</div>
+  <h1>Church Outreach</h1>
+  <div class="muted" id="loginMsg">DARKATEAM team only. Sign in with your Google account.</div>
+  <button class="btn primary gbtn" id="signIn">Sign in with Google</button>
+  <button class="btn gbtn" id="signOut2" hidden>Use a different account</button>
+ </div>
+</div>
+
+<div id="loading" class="screen"><div class="muted">Loading…</div></div>
+
+<div id="app" hidden>
+ <header class="topbar">
+  <div class="brand"><div class="logo">D</div><div><b>Church Outreach</b><small id="asof">—</small></div></div>
+  <div class="stats">
+   <div class="stat" data-q="all"><b id="sTotal">–</b><span>Churches</span></div>
+   <div class="stat opp" data-q="opp"><b id="sOpp">–</b><span>Opps</span></div>
+   <div class="stat" data-q="ver"><b id="sVer">–</b><span>Verified</span></div>
+   <div class="stat" data-q="visited"><b id="sVisited">–</b><span>Visited</span></div>
+   <div class="stat" data-q="follow"><b id="sFollow">–</b><span>Follow-ups</span></div>
+  </div>
+  <div class="user"><button class="avatar" id="avatar" title="Account"></button>
+   <div class="menu" id="menu" hidden>
+    <div class="who"><b id="whoName"></b><div class="muted" id="whoEmail"></div><div class="muted" id="whoRole"></div></div>
+    <button id="mTeam" hidden>Team members</button>
+    <button id="mData" hidden>Update church data</button>
+    <button id="mExport">Export list (CSV)</button>
+    <button id="mExportVisits">Export visit records (CSV)</button>
+    <button id="mOut">Sign out</button>
+   </div>
+  </div>
+ </header>
+ <div class="banner" id="localBanner" hidden><span id="localMsg"></span><button class="btn sm primary" id="uploadLocal">Upload to team</button><button class="btn sm" id="dismissLocal">Not now</button></div>
+ <div class="layout">
+  <aside class="side">
+   <div class="tools">
+    <div class="row"><input type="search" class="search" id="q" placeholder="Search name, address, owner, notes, parcel…"></div>
+    <div class="row"><label>Near</label>
+     <select class="sel" id="radius"><option value="0">Any distance</option><option value="1">1 mi</option><option value="2">2 mi</option><option value="3">3 mi</option><option value="5">5 mi</option><option value="10">10 mi</option><option value="15">15 mi</option><option value="25">25 mi</option></select>
+     <button class="btn" id="useMe">📍 My location</button><button class="btn" id="pick">Pick point</button><button class="btn" id="clearCenter" hidden>Clear</button>
+    </div>
+    <div class="row"><label>Sort</label>
+     <select class="sel" id="sortBy" style="flex:1">
+      <option value="name">Name (A–Z)</option><option value="dist">Distance (nearest)</option><option value="updated">Last updated (database)</option>
+      <option value="lastVisit">Last visit</option><option value="teamEdit">Latest team notes</option><option value="follow">Follow-up date</option>
+      <option value="discovered">Date added</option><option value="sold">Last sold date</option><option value="price">Sold price</option>
+      <option value="acres">Acres</option><option value="tier">Tier</option><option value="visit">Visit status</option><option value="city">City (A–Z)</option><option value="id">Church ID</option>
+     </select>
+     <button class="btn" id="sortDir" title="Reverse order">↑</button>
+     <button class="btn" id="fToggle">Filters <span class="fcount" id="fCount" hidden></span></button>
+    </div>
+    <div class="filters" id="filters" hidden>
+     <div class="row"><label>Show</label><span class="chip opp" data-f="opp" data-v="1">Opportunities only</span><span class="chip" data-f="needs" data-v="1">Needs visit</span><span class="chip" data-f="mine" data-v="1">Updated by me</span></div>
+     <div class="row" id="fVisit"><label>Visit</label></div>
+     <div class="row" id="fTier"><label>Tier</label></div>
+     <div class="row" id="fProp"><label>Status</label></div>
+     <div class="row" id="fCounty"><label>County</label></div>
+     <div class="row"><button class="btn sm" id="fClear">Clear all filters</button></div>
+    </div>
+   </div>
+   <div class="status" id="status">Loading…</div>
+   <div class="list" id="list"></div>
+  </aside>
+  <section class="mapPane"><div id="map"></div></section>
+ </div>
+ <nav class="tabbar"><button data-tab="map" class="on">🗺 Map</button><button data-tab="list">☰ List <span id="tabCount" class="muted"></span></button></nav>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
