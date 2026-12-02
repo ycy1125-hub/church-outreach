@@ -193,15 +193,20 @@ let map, cluster, nearLayer, meLayer, markers = {};
 const colorOf = r => r.opp ? '#dc2626' : r.tier === 'Verified' ? '#16a34a' : r.tier === 'Provisional' ? '#d97706' : '#94a3b8';
 const ringOf = r => { const s = visitOf(r); return s === 'Follow-up' ? '#7c3aed' : s === 'Not contacted' ? null : '#2563eb'; };
 function initMap() {
-  map = L.map('map', { preferCanvas: true, zoomControl: true }).setView([33.85, -84.2], 9);
-  const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' });
+  map = L.map('map', { preferCanvas: true, zoomControl: true, maxZoom: 19, minZoom: 6 }).setView([33.85, -84.2], 9);
+  const classic = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' });
   const sat = L.layerGroup([
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' }),
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }),
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, opacity: .7 })]);
-  const base = prefs().base === 'Satellite' ? sat : street; base.addTo(map);
-  L.control.layers({ 'Street': street, 'Satellite': sat }, null, { position: 'topright' }).addTo(map);
-  map.on('baselayerchange', e => savePrefs({ base: e.name }));
+  const bases = {};
+  const gl = (() => { try { const c = document.createElement('canvas'); return !!(window.maplibregl && L.maplibreGL && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } })();
+  const attr = '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> &copy; OpenStreetMap contributors';
+  if (gl) { bases['Map'] = L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/liberty', attribution: attr }); bases['Light'] = L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/positron', attribution: attr }); }
+  bases['Satellite'] = sat; bases['Classic'] = classic;
+  const want = prefs().base2; (bases[want] || bases['Map'] || classic).addTo(map);
+  L.control.layers(bases, null, { position: 'topright' }).addTo(map);
+  map.on('baselayerchange', e => savePrefs({ base2: e.name }));
   cluster = L.markerClusterGroup({ maxClusterRadius: 42, disableClusteringAtZoom: 15, spiderfyOnMaxZoom: true, chunkedLoading: true, showCoverageOnHover: false,
     iconCreateFunction: c => { const ms = c.getAllChildMarkers(), n = ms.length, o = ms.some(m => m.options.opp), sz = n < 10 ? 30 : n < 100 ? 36 : 44;
       return L.divIcon({ html: `<div class="cl${o ? ' o' : ''}" style="width:${sz}px;height:${sz}px">${n}</div>`, className: '', iconSize: [sz, sz] }); } });
@@ -209,7 +214,7 @@ function initMap() {
   nearLayer = L.layerGroup().addTo(map); meLayer = L.layerGroup().addTo(map);
   const Loc = L.Control.extend({ options: { position: 'topleft' }, onAdd() { const b = L.DomUtil.create('button', 'locbtn leaflet-bar'); b.id = 'locCtl'; b.title = 'Show my location'; b.innerHTML = '&#8982;'; L.DomEvent.on(b, 'click', e => { L.DomEvent.stop(e); toggleGps(true); }); return b; } });
   map.addControl(new Loc());
-  const Leg = L.Control.extend({ options: { position: 'bottomleft' }, onAdd() { const d = L.DomUtil.create('div', 'legend'); d.innerHTML = '<i style="background:#dc2626"></i>Opportunity<br><i style="background:#16a34a"></i>Verified<br><i style="background:#d97706"></i>Provisional<br><i style="background:#94a3b8"></i>Unverified<br><i class="ring" style="border-color:#2563eb"></i>Visited<br><i class="ring" style="border-color:#7c3aed"></i>Follow-up'; L.DomEvent.disableClickPropagation(d); return d; } });
+  const Leg = L.Control.extend({ options: { position: 'bottomleft' }, onAdd() { const d = L.DomUtil.create('div', 'legend' + (innerWidth <= 860 ? ' mini' : '')); d.onclick = () => d.classList.toggle('mini'); d.innerHTML = '<b class="lg-t">Legend ▾</b><span class="lg-b"><i style="background:#dc2626"></i>Opportunity<br><i style="background:#16a34a"></i>Verified<br><i style="background:#d97706"></i>Provisional<br><i style="background:#94a3b8"></i>Unverified<br><i class="ring" style="border-color:#2563eb"></i>Visited<br><i class="ring" style="border-color:#7c3aed"></i>Follow-up</span>'; L.DomEvent.disableClickPropagation(d); return d; } });
   map.addControl(new Leg());
   const Near = L.Control.extend({ options: { position: 'topright' }, onAdd() { const d = L.DomUtil.create('div', 'nearctl leaflet-bar'); d.innerHTML = `<select id="radius2" title="Show churches within"><option value="0">Any distance</option><option value="1">Within 1 mi</option><option value="2">Within 2 mi</option><option value="3">Within 3 mi</option><option value="5">Within 5 mi</option><option value="10">Within 10 mi</option><option value="25">Within 25 mi</option></select>`; L.DomEvent.disableClickPropagation(d); return d; } });
   map.addControl(new Near());

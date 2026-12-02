@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#1d4ed8">
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
 <style>
@@ -90,6 +91,7 @@ a{color:var(--accent)}
 .mapPane{position:relative;min-height:0}
 #map{position:absolute;inset:0}
 .legend{background:var(--panel);color:var(--text);padding:8px 10px;border-radius:10px;box-shadow:var(--shadow);font-size:12px;line-height:1.7}
+.legend{cursor:pointer}.lg-t{display:none;font-weight:600}.legend.mini .lg-t{display:block}.legend.mini .lg-b{display:none}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .legend i.ring{background:transparent!important;border:2.5px solid}
 .cl{background:rgba(29,78,216,.88);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;border:3px solid rgba(255,255,255,.95);box-shadow:0 1px 4px rgba(0,0,0,.3)}
@@ -227,6 +229,8 @@ a{color:var(--accent)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
