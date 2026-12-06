@@ -2,376 +2,235 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Church Outreach Database | DARKATEAM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Church Outreach | DARKATEAM</title>
+<meta name="theme-color" content="#1d4ed8">
+<meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
 <style>
-:root{--bg:#0f1723;--panel:#162234;--panel2:#1c2b41;--line:#2a3b55;--text:#e6edf6;--muted:#8fa3bd;--accent:#3b82f6;
---ver:#22c55e;--prov:#f59e0b;--unv:#94a3b8;--opp:#ef4444;--me:#38bdf8}
+:root{
+ --bg:#f4f6fa;--panel:#ffffff;--panel2:#f1f4f9;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#1d4ed8;--accent2:#dbeafe;
+ --ver:#16a34a;--prov:#d97706;--unv:#94a3b8;--opp:#dc2626;--visit:#2563eb;--follow:#7c3aed;--me:#0ea5e9;
+ --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.06);--r:12px}
+@media (prefers-color-scheme:dark){:root{
+ --bg:#0b1220;--panel:#111a2b;--panel2:#18243a;--line:#24324a;--text:#e5edf7;--muted:#8fa3bd;--accent:#60a5fa;--accent2:#1e3a5f;--shadow:0 1px 2px rgba(0,0,0,.3)}}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-header h1{font-size:16px;margin:0}
-header .sub{color:var(--muted);font-size:11px}
-.stats{display:flex;gap:8px;flex-wrap:wrap}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px;text-align:center;min-width:64px}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+[hidden]{display:none!important}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer;font-size:13px;white-space:nowrap;text-decoration:none;color:var(--text)}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.on{background:var(--me);border-color:var(--me);color:#fff}
+.btn.danger{color:var(--opp)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.sel,.inp{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;min-width:0}
+.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;white-space:nowrap;line-height:18px}
+.b-Verified{background:#dcfce7;color:#166534}.b-Provisional{background:#fef3c7;color:#92400e}.b-Unverified{background:#e2e8f0;color:#334155}
+.b-opp{background:#fee2e2;color:#991b1b}.b-visit{background:#dbeafe;color:#1e40af}.b-follow{background:#ede9fe;color:#5b21b6}.b-prop{background:var(--panel2);color:var(--muted)}
+@media (prefers-color-scheme:dark){.b-Verified{background:#14532d;color:#bbf7d0}.b-Provisional{background:#78350f;color:#fde68a}.b-Unverified{background:#334155;color:#e2e8f0}.b-opp{background:#7f1d1d;color:#fecaca}.b-visit{background:#1e3a8a;color:#bfdbfe}.b-follow{background:#4c1d95;color:#ddd6fe}}
+
+/* login */
+.screen{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:32px 28px;max-width:380px;width:100%;text-align:center}
+.login-card h1{font-size:20px;margin:12px 0 4px}
+.logo{width:48px;height:48px;border-radius:12px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.gbtn{margin-top:20px;width:100%;justify-content:center;padding:10px;font-size:15px}
+
+/* app */
+#app{height:100%;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:32px;height:32px;font-size:14px;border-radius:9px}
+.brand b{font-size:15px;display:block}
+.brand small{color:var(--muted);font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.stat{background:var(--panel2);border-radius:10px;padding:3px 10px;text-align:center;cursor:pointer;border:1px solid transparent}
+.stat:hover{border-color:var(--accent)}
 .stat b{display:block;font-size:15px}
 .stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-main{display:grid;grid-template-columns:minmax(300px,42%) 1fr;gap:10px;padding:10px;height:calc(100% - 64px)}
-.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0}
-.card h2{font-size:12px;margin:0;padding:8px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
-#map{flex:1;border-radius:0 0 10px 10px;min-height:300px}
-.filters{padding:8px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.row label{color:var(--muted);font-size:10px;text-transform:uppercase;width:64px}
-.chip{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:2px 9px;font-size:11px;cursor:pointer}
-.chip.on{background:var(--accent);border-color:var(--accent)}
+.stat.opp b{color:var(--opp)}
+.user{position:relative}
+.avatar{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);cursor:pointer;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;padding:0}
+.avatar img{width:100%;height:100%}
+.menu{position:absolute;right:0;top:40px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);min-width:220px;z-index:3000;padding:6px}
+.menu .who{padding:6px 10px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:12px}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:6px;cursor:pointer}
+.menu button:hover{background:var(--panel2)}
+.banner{background:#fef9c3;color:#713f12;padding:8px 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media (prefers-color-scheme:dark){.banner{background:#422006;color:#fde68a}}
+
+.layout{flex:1;display:grid;grid-template-columns:420px 1fr;min-height:0}
+.side{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);border-right:1px solid var(--line)}
+.tools{padding:10px 12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row > label{font-size:11px;color:var(--muted);text-transform:uppercase;width:44px;flex:none}
+.search{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);min-width:0}
+.filters{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;user-select:none}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .chip.opp.on{background:var(--opp);border-color:var(--opp)}
-input[type=search]{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 8px}
-select.sel{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 6px;font-size:12px}
-button.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11px}
-button.btn.primary{background:var(--accent);border-color:var(--accent)}
-button.btn.on{background:var(--me);border-color:var(--me);color:#0f1723}
-.near-note{font-size:11px;color:var(--muted)}
-.tablewrap{flex:1;overflow:auto;min-height:0}
-table{width:100%;border-collapse:collapse}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{position:sticky;top:0;background:var(--panel2);font-size:10px;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap}
-tr:hover td{background:#1f3048;cursor:pointer}
-.badge{display:inline-block;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:600;white-space:nowrap}
-.b-Verified{background:#14532d;color:#86efac}.b-Provisional{background:#78350f;color:#fcd34d}.b-Unverified{background:#334155;color:#cbd5e1}
-.b-opp{background:#7f1d1d;color:#fecaca}
-.b-visit{background:#1e3a8a;color:#bfdbfe}
-.muted{color:var(--muted)}
-.dcol{display:none}
-.scol{display:none;white-space:nowrap}
-body.has-scol .scol{display:table-cell}
-th.sorted{color:var(--text)}
-th.sorted::after{content:' \25B2';font-size:9px}
-th.sorted.desc::after{content:' \25BC'}
-#sortDir{min-width:44px}
-body.has-center .dcol{display:table-cell}
-#status{padding:6px 12px;font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:2000;padding:16px}
-.modal.show{display:flex}
-.sheet{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:16px}
-.sheet h3{margin:0 0 4px;font-size:17px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px;margin:12px 0}
-.grid div span{display:block;font-size:10px;color:var(--muted);text-transform:uppercase}
-.sheet a{color:#93c5fd;word-break:break-all}
-.track{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
-.track select,.track input,.track textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px}
-.track textarea{grid-column:1/-1;min-height:70px}
-.leaflet-popup-content{font-size:12px}
+.fcount{background:var(--accent);color:#fff;border-radius:999px;padding:0 6px;font-size:11px}
+.status{padding:6px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.list{flex:1;overflow:auto;min-height:0}
+.card{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:10px}
+.card:hover{background:var(--panel2)}
+.card.sel{background:var(--accent2)}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
+.card .t{font-weight:600}
+.card .a{font-size:12px;color:var(--muted)}
+.card .m{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.card .r{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);white-space:nowrap}
+.card .r b{display:block;color:var(--text);font-size:13px}
+.more{padding:12px;text-align:center}
+.mapPane{position:relative;min-height:0}
+#map{position:absolute;inset:0}
+.legend{background:var(--panel);color:var(--text);padding:8px 10px;border-radius:10px;box-shadow:var(--shadow);font-size:12px;line-height:1.7}
+.legend{cursor:pointer}.lg-t{display:none;font-weight:600}.legend.mini .lg-t{display:block}.legend.mini .lg-b{display:none}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend i.ring{background:transparent!important;border:2.5px solid}
+.cl{background:rgba(29,78,216,.88);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;border:3px solid rgba(255,255,255,.95);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.cl.o{border-color:#dc2626}
+.nearctl{background:#fff}.nearctl select{border:0;padding:7px 6px;font-size:13px;background:#fff;color:#111;border-radius:4px}
 .locbtn{background:#fff;color:#111;border:none;width:34px;height:34px;font-size:18px;line-height:34px;text-align:center;cursor:pointer}
-.locbtn.on{background:var(--me)}
-.me-dot{width:16px;height:16px;border-radius:50%;background:var(--me);border:3px solid #fff;box-shadow:0 0 0 2px rgba(56,189,248,.45)}
+.locbtn.on{background:var(--me);color:#fff}
+.me-dot{width:16px;height:16px;border-radius:50%;background:var(--me);border:3px solid #fff;box-shadow:0 0 0 2px rgba(14,165,233,.45)}
 .pick-mode #map{cursor:crosshair}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0b1220;border:1px solid var(--line);color:var(--text);padding:8px 14px;border-radius:8px;z-index:3000;font-size:12px;display:none;max-width:90vw;text-align:center}
-@media (max-width:900px){
- header{padding:8px 10px}
- header h1{font-size:14px}
- .stat{min-width:54px;padding:3px 6px}
- main{grid-template-columns:1fr;height:auto;padding:6px;gap:6px}
- #map{height:58vh;flex:none}
- .tablewrap{max-height:70vh}
- .row label{width:auto;margin-right:2px}
- th,td{padding:7px 6px}
- .hide-m{display:none}
- button.btn{padding:7px 12px;font-size:12px}
- .chip{padding:4px 10px;font-size:12px}
+.leaflet-popup-content{font-size:13px;margin:10px 12px}
+.pop b{font-size:14px}
+.pop .acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.pop .acts a{font-size:12px;padding:3px 8px;border:1px solid #cbd5e1;border-radius:6px;text-decoration:none;color:#1d4ed8;background:#fff}
+.tabbar{display:none}
+
+/* modal / sheet */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:4000;padding:16px}
+.modal.show{display:flex}
+.sheet{background:var(--panel);border-radius:16px;max-width:780px;width:100%;max-height:92vh;overflow:auto;box-shadow:var(--shadow)}
+.sh-head{position:sticky;top:0;background:var(--panel);padding:16px 18px 10px;border-bottom:1px solid var(--line);z-index:1}
+.sh-head h3{margin:0;font-size:18px}
+.sh-body{padding:14px 18px 20px}
+.x{float:right;margin-left:8px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 16px;margin:4px 0 12px}
+.facts div span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.box{background:var(--panel2);border-radius:10px;padding:10px 12px;margin:10px 0}
+.box h4{margin:0 0 8px;font-size:13px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.form label{font-size:11px;color:var(--muted);display:block;margin-bottom:2px;text-transform:uppercase}
+.form .inp,.form .sel{width:100%}
+.form textarea{grid-column:1/-1;min-height:80px;width:100%;resize:vertical}
+.hist{font-size:12px;margin:0;padding-left:16px}
+.hist li{margin:3px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl td,.tbl th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 14px;border-radius:10px;z-index:5000;font-size:13px;display:none;max-width:90vw;text-align:center}
+
+@media (max-width:860px){
+ .topbar{padding:8px 10px;gap:8px}
+ .stats{order:3;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto}
+ .stat{flex:1;min-width:58px;padding:2px 4px}
+ .stat span{font-size:9px;letter-spacing:0}
+ .stat b{font-size:14px}
+ .row > label{width:auto;min-width:40px}
+ .user{margin-left:auto}
+ .layout{grid-template-columns:1fr;position:relative}
+ .side,.mapPane{grid-area:1/1;border:0}
+ body[data-tab=map] .side{visibility:hidden}
+ body[data-tab=list] .mapPane{visibility:hidden}
+ .tabbar{display:flex;border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar button{flex:1;background:none;border:0;padding:10px;font-weight:600;color:var(--muted);cursor:pointer}
+ .tabbar button.on{color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
+ .modal{padding:0;align-items:flex-end}
+ .sheet{border-radius:16px 16px 0 0;max-height:94vh}
+ .chip{padding:5px 11px;font-size:13px}
+ .btn{padding:8px 12px}
+ .legend{font-size:11px;padding:6px 8px}
 }
 </style>
 </head>
-<body>
-<header>
-<div><h1>DARKATEAM Church Outreach Database</h1><div class="sub">Atlanta metro · live from the church database · <span id="asof"></span></div></div>
-<div class="stats">
-<div class="stat"><b id="sTotal">–</b><span>Churches</span></div>
-<div class="stat"><b id="sOpp">–</b><span>Opportunities</span></div>
-<div class="stat"><b id="sVer">–</b><span>Verified</span></div>
-<div class="stat"><b id="sVisited">–</b><span>Visited</span></div>
-<div class="stat"><b id="sFollow">–</b><span>Follow-ups</span></div>
+<body data-tab="map">
+
+<div id="login" class="screen" hidden>
+ <div class="login-card">
+  <div class="logo">D</div>
+  <h1>Church Outreach</h1>
+  <div class="muted" id="loginMsg">DARKATEAM team only. Sign in with your Google account.</div>
+  <button class="btn primary gbtn" id="signIn">Sign in with Google</button>
+  <button class="btn gbtn" id="signOut2" hidden>Use a different account</button>
+ </div>
 </div>
-</header>
-<main>
-<section class="card"><h2>Map <span><button class="btn" id="locate" title="Show my location">My location</button> <button class="btn" id="fit">Fit to filtered</button></span></h2><div id="map"></div></section>
-<section class="card">
-<h2>Directory <span><button class="btn" id="exportCsv">Export CSV</button> <button class="btn" id="exportTrack">Export my visit notes</button></span></h2>
-<div class="filters">
-<div class="row"><input type="search" id="q" placeholder="Search name, address, owner, notes, parcel…"></div>
-<div class="row"><label>Near</label>
-<select class="sel" id="radius" title="Radius">
-<option value="0">Any distance</option><option value="1">1 mile</option><option value="2">2 miles</option><option value="3">3 miles</option><option value="5">5 miles</option><option value="10">10 miles</option><option value="15">15 miles</option><option value="25">25 miles</option>
-</select>
-<button class="btn" id="useMe">My location</button>
-<button class="btn" id="pick">Pick point on map</button>
-<button class="btn" id="clearCenter">Clear</button>
-<span class="near-note" id="nearNote"></span>
+
+<div id="loading" class="screen"><div class="muted">Loading…</div></div>
+
+<div id="app" hidden>
+ <header class="topbar">
+  <div class="brand"><div class="logo">D</div><div><b>Church Outreach</b><small id="asof">—</small></div></div>
+  <div class="stats">
+   <div class="stat" data-q="all"><b id="sTotal">–</b><span>Churches</span></div>
+   <div class="stat opp" data-q="opp"><b id="sOpp">–</b><span>Opps</span></div>
+   <div class="stat" data-q="ver"><b id="sVer">–</b><span>Verified</span></div>
+   <div class="stat" data-q="visited"><b id="sVisited">–</b><span>Visited</span></div>
+   <div class="stat" data-q="follow"><b id="sFollow">–</b><span>Follow-ups</span></div>
+  </div>
+  <div class="user"><button class="avatar" id="avatar" title="Account"></button>
+   <div class="menu" id="menu" hidden>
+    <div class="who"><b id="whoName"></b><div class="muted" id="whoEmail"></div><div class="muted" id="whoRole"></div></div>
+    <button id="mTeam" hidden>Team members</button>
+    <button id="mData" hidden>Update church data</button>
+    <button id="mExport">Export list (CSV)</button>
+    <button id="mExportVisits">Export visit records (CSV)</button>
+    <button id="mOut">Sign out</button>
+   </div>
+  </div>
+ </header>
+ <div class="banner" id="localBanner" hidden><span id="localMsg"></span><button class="btn sm primary" id="uploadLocal">Upload to team</button><button class="btn sm" id="dismissLocal">Not now</button></div>
+ <div class="layout">
+  <aside class="side">
+   <div class="tools">
+    <div class="row"><input type="search" class="search" id="q" placeholder="Search name, address, owner, notes, parcel…"></div>
+    <div class="row"><label>Near</label>
+     <select class="sel" id="radius"><option value="0">Any distance</option><option value="1">1 mi</option><option value="2">2 mi</option><option value="3">3 mi</option><option value="5">5 mi</option><option value="10">10 mi</option><option value="15">15 mi</option><option value="25">25 mi</option></select>
+     <button class="btn" id="useMe">📍 My location</button><button class="btn" id="pick">Pick point</button><button class="btn" id="clearCenter" hidden>Clear</button>
+    </div>
+    <div class="row"><label>Sort</label>
+     <select class="sel" id="sortBy" style="flex:1">
+      <option value="name">Name (A–Z)</option><option value="dist">Distance (nearest)</option><option value="updated">Last updated (database)</option>
+      <option value="lastVisit">Last visit</option><option value="teamEdit">Latest team notes</option><option value="follow">Follow-up date</option>
+      <option value="discovered">Date added</option><option value="sold">Last sold date</option><option value="price">Sold price</option>
+      <option value="acres">Acres</option><option value="tier">Tier</option><option value="visit">Visit status</option><option value="city">City (A–Z)</option><option value="id">Church ID</option>
+     </select>
+     <button class="btn" id="sortDir" title="Reverse order">↑</button>
+     <button class="btn" id="fToggle">Filters <span class="fcount" id="fCount" hidden></span></button>
+    </div>
+    <div class="filters" id="filters" hidden>
+     <div class="row"><label>Show</label><span class="chip opp" data-f="opp" data-v="1">Opportunities only</span><span class="chip" data-f="needs" data-v="1">Needs visit</span><span class="chip" data-f="mine" data-v="1">Updated by me</span></div>
+     <div class="row" id="fVisit"><label>Visit</label></div>
+     <div class="row" id="fTier"><label>Tier</label></div>
+     <div class="row" id="fProp"><label>Status</label></div>
+     <div class="row" id="fCounty"><label>County</label></div>
+     <div class="row"><button class="btn sm" id="fClear">Clear all filters</button></div>
+    </div>
+   </div>
+   <div class="status" id="status">Loading…</div>
+   <div class="list" id="list"></div>
+  </aside>
+  <section class="mapPane"><div id="map"></div></section>
+ </div>
+ <nav class="tabbar"><button data-tab="map" class="on">🗺 Map</button><button data-tab="list">☰ List <span id="tabCount" class="muted"></span></button></nav>
 </div>
-<div class="row"><label>Sort</label>
-<select class="sel" id="sortBy" title="Sort by">
-<option value="id">Church ID</option>
-<option value="name">Name (A–Z)</option>
-<option value="city">City (A–Z)</option>
-<option value="dist">Distance (nearest)</option>
-<option value="updated">Last updated (database)</option>
-<option value="lastVisit">Last visit</option>
-<option value="myEdit">My latest notes</option>
-<option value="follow">Follow-up date</option>
-<option value="discovered">Date added</option>
-<option value="sold">Last sold date</option>
-<option value="price">Sold price</option>
-<option value="acres">Acres</option>
-<option value="tier">Tier</option>
-<option value="visit">Visit status</option>
-</select>
-<button class="btn" id="sortDir" title="Reverse order">↑</button>
-</div>
-<div class="row"><label>Show</label><span class="chip opp" data-f="opp" data-v="1">Opportunities only</span></div>
-<div class="row" id="fCounty"><label>County</label></div>
-<div class="row" id="fTier"><label>Tier</label></div>
-<div class="row" id="fProp"><label>Property</label></div>
-<div class="row" id="fVisit"><label>Visit</label></div>
-</div>
-<div class="tablewrap"><table><thead><tr>
-<th data-k="dist" class="dcol">Mi</th><th data-k="id" class="hide-m">ID</th><th data-k="name">Name</th><th data-k="city">City</th><th data-k="sv" class="scol" id="scolH"></th><th data-k="tier">Tier</th><th data-k="prop" class="hide-m">Property</th><th data-k="acres" class="hide-m">Acres</th><th data-k="visit">Visit</th>
-</tr></thead><tbody id="tb"></tbody></table></div>
-<div id="status">Loading…</div>
-</section>
-</main>
+
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
-<script>
-const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vQ3LxMeNJEhs2yVOdS97Pf_qAwobEsn6pApaEE-NJrMefcF0-jnVSIcSFd3IAZHE3h0veUjNO3gkZPG/pub?gid=679011761&single=true&output=csv';
-const TRACK_KEY='darkateam_visit_tracking_v2';
-const NEAR_KEY='darkateam_near_v1';
-const OPP=new Set(['Closed','Listed','Sold-still-church-use','Sold-converted']);
-const VISIT=['Not contacted','Visited','Follow-up','Not interested','Converted'];
-let rows=[],filters={county:new Set(),tier:new Set(),prop:new Set(),visit:new Set(),opp:false},q='',sortK='id',sortDir=1,markers={};
-let center=null,radiusMi=0,me=null,watchId=null,pickMode=false;
-
-function store(){try{return JSON.parse(localStorage.getItem(TRACK_KEY)||'{}')}catch(e){return {}}}
-function saveStore(s){try{localStorage.setItem(TRACK_KEY,JSON.stringify(s))}catch(e){}}
-let track=store();
-
-function parseCSV(t){const out=[];let row=[],f='',i=0,qt=false;
-while(i<t.length){const c=t[i];
-if(qt){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else qt=false}else f+=c}
-else if(c=='"')qt=true;else if(c==','){row.push(f);f=''}
-else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);out.push(row);row=[];f=''}
-else f+=c;i++}
-if(f!==''||row.length){row.push(f);out.push(row)}return out}
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isNaN(n)?null:n};
-function toast(msg,ms=3000){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',ms)}
-// distance in miles (haversine)
-function miles(a,b,c,d){const R=3958.8,r=x=>x*Math.PI/180;const dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-
-async function load(){
-const st=document.getElementById('status');
-try{
-const r=await fetch(CSV_URL,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
-const data=parseCSV(await r.text());const H=data[1].map(h=>h.trim());
-const ix=h=>H.indexOf(h);const g=(r,h)=>{const k=ix(h);return k<0?'':(r[k]||'').trim()};
-rows=data.slice(3).filter(r=>g(r,'Church ID')).map(r=>{
-const o={};H.forEach((h,k)=>o[h]=(r[k]||'').trim());
-o.id=o['Church ID'];o.name=o['Name'];o.city=o['City'];o.county=o['County'];o.tier=o['Verification Tier']||'Unverified';
-o.prop=o['Property Status']||'Active';o.acres=num(o['Land Area (AC)']);o.lat=num(o['Latitude']);o.lng=num(o['Longitude']);
-o.opp=OPP.has(o.prop)||o['Priority']==='A';return o});
-document.getElementById('asof').textContent='loaded '+new Date().toLocaleString();
-st.textContent=rows.length+' churches loaded';
-}catch(e){st.textContent='Could not load the live list ('+e.message+'). Check your connection and reload.';}
-buildChips();restoreSort();restoreNear();render();if(!center)fit();
-}
-
-function buildChips(){
-const mk=(id,key,vals)=>{const el=document.getElementById(id);vals.forEach(v=>{const c=document.createElement('span');c.className='chip';c.textContent=v;c.dataset.f=key;c.dataset.v=v;el.appendChild(c)})};
-mk('fCounty','county',[...new Set(rows.map(r=>r.county).filter(Boolean))].sort());
-mk('fTier','tier',['Verified','Provisional','Unverified']);
-mk('fProp','prop',[...new Set(rows.map(r=>r.prop))].sort());
-mk('fVisit','visit',VISIT);
-}
-document.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;
-const k=c.dataset.f,v=c.dataset.v;
-if(k==='opp'){filters.opp=!filters.opp;c.classList.toggle('on',filters.opp)}
-else{const s=filters[k];s.has(v)?s.delete(v):s.add(v);c.classList.toggle('on',s.has(v))}
-render()});
-document.getElementById('q').addEventListener('input',e=>{q=e.target.value.toLowerCase();render()});
-document.querySelectorAll('th').forEach(th=>th.addEventListener('click',()=>setSort(th.dataset.k)));
-
-const visitOf=r=>(track[r.id]&&track[r.id].status)||'Not contacted';
-// ---- sorting ----
-const SORT_KEY='darkateam_sort_v1';
-const toTime=v=>{if(!v)return null;const s=String(v).trim();if(!s)return null;let m=s.match(/^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?/);if(m)return Date.UTC(+m[1],+m[2]-1,+(m[3]||1));m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=2000;return Date.UTC(y,+m[1]-1,+m[2])}const t=Date.parse(s);return isNaN(t)?null:t};
-const maxT=(...a)=>{const t=a.map(toTime).filter(x=>x!=null);return t.length?Math.max(...t):null};
-const fmtD=t=>t==null?'':new Date(t).toISOString().slice(0,10);
-// label, value getter, default direction (1 = ascending), kind of column to show
-const SORTS={
- id:{label:'ID',get:r=>r.id,dir:1},
- name:{label:'Name',get:r=>(r.name||'').toLowerCase(),dir:1},
- city:{label:'City',get:r=>(r.city||'').toLowerCase(),dir:1},
- dist:{label:'Mi',get:r=>r.dist,dir:1},
- updated:{label:'Updated',get:r=>maxT(r['Last Verified Date'],r['Activity Verified Date'],r['Property Verified Date'],r['Contact Verified Date']),dir:-1,show:fmtD},
- lastVisit:{label:'Visited',get:r=>maxT((track[r.id]||{}).visit,r['Visit Date']),dir:-1,show:fmtD},
- myEdit:{label:'Notes',get:r=>toTime((track[r.id]||{}).updated),dir:-1,show:fmtD},
- follow:{label:'Follow-up',get:r=>maxT((track[r.id]||{}).follow,r['Follow-up Date']),dir:1,show:fmtD},
- discovered:{label:'Added',get:r=>toTime(r['Date First Discovered']),dir:-1,show:fmtD},
- sold:{label:'Sold',get:r=>toTime(r['Last Sold Date']),dir:-1,show:fmtD},
- price:{label:'Price',get:r=>num(r['Sold Price']),dir:-1,show:v=>v==null?'':'$'+(v>=1e6?(v/1e6).toFixed(2)+'M':Math.round(v/1e3)+'K')},
- acres:{label:'Acres',get:r=>r.acres,dir:-1},
- tier:{label:'Tier',get:r=>({Verified:0,Provisional:1,Unverified:2})[r.tier]??3,dir:1},
- visit:{label:'Visit',get:r=>VISIT.indexOf(visitOf(r)),dir:-1},
- prop:{label:'Property',get:r=>r.prop,dir:1},
- sv:null};
-function setSort(k,dir){if(k==='sv')k=sortK;if(!SORTS[k])k='id';if(k==='dist'&&!center){toast('Set a center first: "My location" or "Pick point on map".');return}
-sortDir=dir??(sortK===k?-sortDir:SORTS[k].dir);sortK=k;saveSort();render()}
-function saveSort(){try{localStorage.setItem(SORT_KEY,JSON.stringify({k:sortK,d:sortDir}))}catch(e){}}
-function restoreSort(){try{const s=JSON.parse(localStorage.getItem(SORT_KEY)||'null');if(s&&SORTS[s.k]&&s.k!=='dist'){sortK=s.k;sortDir=s.d===-1?-1:1}}catch(e){}}
-document.getElementById('sortBy').onchange=e=>setSort(e.target.value,SORTS[e.target.value]?SORTS[e.target.value].dir:1);
-document.getElementById('sortDir').onclick=()=>setSort(sortK,-sortDir);
-function visible(){return rows.filter(r=>{
-if(filters.opp&&!r.opp)return false;
-if(filters.county.size&&!filters.county.has(r.county))return false;
-if(filters.tier.size&&!filters.tier.has(r.tier))return false;
-if(filters.prop.size&&!filters.prop.has(r.prop))return false;
-if(filters.visit.size&&!filters.visit.has(visitOf(r)))return false;
-if(center&&radiusMi>0&&(r.dist==null||r.dist>radiusMi))return false;
-if(q){const hay=[r.id,r.name,r['Address'],r.city,r['Property Owner'],r['Parcel ID'],r['Notes (research)'],(track[r.id]||{}).notes].join(' ').toLowerCase();if(!hay.includes(q))return false}
-return true})}
-
-const map=L.map('map',{preferCanvas:true,tap:true}).setView([33.95,-84.0],9);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
-const cluster=L.markerClusterGroup({maxClusterRadius:40});map.addLayer(cluster);
-const color=r=>r.opp?'#ef4444':r.tier==='Verified'?'#22c55e':r.tier==='Provisional'?'#f59e0b':'#94a3b8';
-const nearLayer=L.layerGroup().addTo(map);   // radius circle + center pin
-const meLayer=L.layerGroup().addTo(map);     // GPS dot + accuracy
-
-// Locate button on the map itself (handy on phones)
-const LocCtl=L.Control.extend({options:{position:'topleft'},onAdd(){const b=L.DomUtil.create('button','locbtn leaflet-bar');b.id='locCtl';b.title='Show my location';b.innerHTML='&#8982;';L.DomEvent.on(b,'click',e=>{L.DomEvent.stop(e);toggleGps(true)});return b}});
-map.addControl(new LocCtl());
-
-function setCenter(lat,lng,label,opts={}){
-center={lat,lng,label};
-rows.forEach(r=>{r.dist=(r.lat!=null&&r.lng!=null)?miles(lat,lng,r.lat,r.lng):null});
-document.body.classList.add('has-center');
-if(!opts.keepSort){sortK='dist';sortDir=1;saveSort()}
-saveNear();drawNear();render();
-if(opts.zoom!==false)zoomToNear();
-}
-function clearCenter(){center=null;rows.forEach(r=>r.dist=null);document.body.classList.remove('has-center');if(sortK==='dist'){sortK='id';sortDir=1;saveSort()}nearLayer.clearLayers();saveNear();render();document.getElementById('nearNote').textContent=''}
-function drawNear(){
-nearLayer.clearLayers();if(!center)return;
-if(center.label!=='My location')L.marker([center.lat,center.lng],{title:'Search center'}).addTo(nearLayer).bindPopup('Search center');
-if(radiusMi>0)L.circle([center.lat,center.lng],{radius:radiusMi*1609.344,color:'#38bdf8',weight:2,fillColor:'#38bdf8',fillOpacity:.07,interactive:false}).addTo(nearLayer);
-}
-function zoomToNear(){if(!center)return;if(radiusMi>0)map.fitBounds(L.latLng(center.lat,center.lng).toBounds(radiusMi*1609.344*2),{padding:[10,10]});else map.setView([center.lat,center.lng],Math.max(map.getZoom(),13))}
-function saveNear(){try{localStorage.setItem(NEAR_KEY,JSON.stringify({radiusMi,center:center&&center.label!=='My location'?center:null}))}catch(e){}}
-function restoreNear(){try{const s=JSON.parse(localStorage.getItem(NEAR_KEY)||'{}');if(s.radiusMi){radiusMi=+s.radiusMi;document.getElementById('radius').value=String(radiusMi)}if(s.center)setCenter(s.center.lat,s.center.lng,s.center.label,{zoom:true})}catch(e){}}
-
-// GPS: watch position while on, show blue dot, use it as the search center
-function toggleGps(forceOn){
-if(watchId!==null&&!forceOn){stopGps();return}
-if(!('geolocation' in navigator)){toast('This browser does not support location.');return}
-if(watchId!==null){if(me)setCenter(me.lat,me.lng,'My location');return}
-toast('Finding your location…',4000);
-let first=true;
-watchId=navigator.geolocation.watchPosition(p=>{
-me={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};
-meLayer.clearLayers();
-L.circle([me.lat,me.lng],{radius:me.acc,color:'#38bdf8',weight:1,fillOpacity:.1,interactive:false}).addTo(meLayer);
-L.marker([me.lat,me.lng],{icon:L.divIcon({className:'',html:'<div class="me-dot"></div>',iconSize:[16,16],iconAnchor:[8,8]}),title:'You are here'}).addTo(meLayer);
-if(first||(center&&center.label==='My location')){setCenter(me.lat,me.lng,'My location',{zoom:first,keepSort:!first});first=false}
-document.getElementById('nearNote').textContent=`You are here (±${Math.round(me.acc)} m)`;
-},err=>{stopGps();toast(err.code===1?'Location permission was denied. Allow location for this site in your phone settings.':'Could not get your location ('+err.message+').',5000)},{enableHighAccuracy:true,maximumAge:15000,timeout:20000});
-setGpsButtons(true);
-}
-function stopGps(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;me=null;meLayer.clearLayers();setGpsButtons(false);if(center&&center.label==='My location')clearCenter()}
-function setGpsButtons(on){['useMe','locate'].forEach(id=>document.getElementById(id).classList.toggle('on',on));const c=document.getElementById('locCtl');if(c)c.classList.toggle('on',on)}
-
-document.getElementById('useMe').onclick=()=>toggleGps(false);
-document.getElementById('locate').onclick=()=>toggleGps(false);
-document.getElementById('clearCenter').onclick=()=>{stopGps();clearCenter()};
-document.getElementById('radius').onchange=e=>{radiusMi=+e.target.value;saveNear();drawNear();render();if(center)zoomToNear();else if(radiusMi>0)toast('Now choose a center: tap "My location" or "Pick point on map".',4000)};
-document.getElementById('pick').onclick=()=>{pickMode=!pickMode;document.body.classList.toggle('pick-mode',pickMode);document.getElementById('pick').classList.toggle('on',pickMode);if(pickMode)toast('Tap the map to set the search center.',4000)};
-map.on('click',e=>{if(!pickMode)return;pickMode=false;document.body.classList.remove('pick-mode');document.getElementById('pick').classList.remove('on');stopGps();setCenter(e.latlng.lat,e.latlng.lng,'Picked point')});
-map.on('contextmenu',e=>{stopGps();setCenter(e.latlng.lat,e.latlng.lng,'Picked point');toast('Search center set here.')}); // long-press on phones
-
-const fmtMi=d=>d==null?'':(d<10?d.toFixed(1):Math.round(d));
-function render(){
-const v=visible();
-const S=SORTS[sortK]||SORTS.id,blank=x=>x==null||x===''||(typeof x==='number'&&isNaN(x));
-const kv=new Map(v.map(r=>[r,S.get(r)]));
-// blanks always go to the bottom, whichever direction
-v.sort((a,b)=>{const x=kv.get(a),y=kv.get(b),bx=blank(x),by=blank(y);if(bx||by)return bx===by?0:bx?1:-1;return (x>y?1:x<y?-1:0)*sortDir});
-document.getElementById('sortBy').value=sortK;document.getElementById('sortDir').textContent=sortDir===1?'↑':'↓';
-document.body.classList.toggle('has-scol',!!S.show);document.getElementById('scolH').textContent=S.show?S.label:'';
-document.querySelectorAll('th').forEach(th=>{const on=th.dataset.k===sortK||(th.dataset.k==='sv'&&!!S.show);th.classList.toggle('sorted',on);th.classList.toggle('desc',on&&sortDir===-1)});
-const sval=r=>S.show?esc(S.show(kv.get(r))):'';
-document.getElementById('tb').innerHTML=v.map(r=>`<tr data-id="${esc(r.id)}"><td class="dcol">${fmtMi(r.dist)}</td><td class="muted hide-m">${esc(r.id)}</td><td>${esc(r.name||'(unnamed)')}${r.opp?' <span class="badge b-opp">Opportunity</span>':''}</td><td>${esc(r.city)}</td><td class="scol muted">${sval(r)}</td><td><span class="badge b-${esc(r.tier)}">${esc(r.tier)}</span></td><td class="hide-m">${esc(r.prop)}</td><td class="hide-m">${r.acres??''}</td><td>${visitOf(r)!=='Not contacted'?`<span class="badge b-visit">${esc(visitOf(r))}</span>`:'<span class="muted">—</span>'}</td></tr>`).join('');
-cluster.clearLayers();markers={};
-v.forEach(r=>{if(r.lat==null||r.lng==null)return;
-const m=L.circleMarker([r.lat,r.lng],{radius:r.opp?8:6,color:'#0f1723',weight:1,fillColor:color(r),fillOpacity:.95});
-const dir=`https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}`;
-m.bindPopup(`<b>${esc(r.name)}</b><br>${esc(r['Address'])}, ${esc(r.city)}<br>${esc(r.tier)} · ${esc(r.prop)}${r.dist!=null?`<br>${fmtMi(r.dist)} mi away`:''}<br><a href="#" onclick="openModal('${esc(r.id)}');return false">Details</a> · <a href="${dir}" target="_blank" rel="noopener">Directions</a>`);
-cluster.addLayer(m);markers[r.id]=m});
-const all=rows.length;
-document.getElementById('sTotal').textContent=all;
-document.getElementById('sOpp').textContent=rows.filter(r=>r.opp).length;
-document.getElementById('sVer').textContent=rows.filter(r=>r.tier==='Verified').length;
-document.getElementById('sVisited').textContent=rows.filter(r=>['Visited','Follow-up','Converted','Not interested'].includes(visitOf(r))).length;
-document.getElementById('sFollow').textContent=rows.filter(r=>visitOf(r)==='Follow-up').length;
-if(all){let s=`Showing ${v.length} of ${all} churches`;if(center)s+=radiusMi>0?` within ${radiusMi} mi of ${center.label.toLowerCase()}`:` · sorted by distance from ${center.label.toLowerCase()}`;if(sortK!=='dist'&&sortK!=='id'){const n=v.filter(r=>!blank(kv.get(r))).length;s+=` · sorted by ${document.querySelector('#sortBy option[value="'+sortK+'"]').textContent.toLowerCase()}`+(n<v.length?` (${v.length-n} with no date/value at the end)`:'')};document.getElementById('status').textContent=s}
-}
-function fit(){const pts=visible().filter(r=>r.lat!=null).map(r=>[r.lat,r.lng]);if(center)pts.push([center.lat,center.lng]);if(pts.length)map.fitBounds(pts,{padding:[20,20],maxZoom:14})}
-document.getElementById('fit').onclick=fit;
-document.getElementById('tb').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)openModal(tr.dataset.id)});
-
-function link(u){return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:'<span class="muted">—</span>'}
-function openModal(id){
-const r=rows.find(x=>x.id===id);if(!r)return;const t=track[id]||{};
-const f=(label,val)=>`<div><span>${label}</span>${val||'<span class="muted">—</span>'}</div>`;
-const contacts=[1,2,3].map(n=>[r[`Contact ${n} Name`],r[`Contact ${n} Title`],r[`Contact ${n} Phone`],r[`Contact ${n} Email`]].filter(Boolean).map(esc).join(' · ')).filter(Boolean).join('<br>');
-const dir=r.lat!=null?`https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}`:`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent((r['Address']||'')+', '+(r.city||'')+', GA')}`;
-document.getElementById('sheet').innerHTML=`
-<div style="display:flex;justify-content:space-between;gap:8px"><div><h3>${esc(r.name)}</h3><div class="muted">${esc(r.id)} · ${esc(r['Address'])}, ${esc(r.city)}, GA ${esc(r['Zip'])} · ${esc(r.county)} County${r.dist!=null?` · ${fmtMi(r.dist)} mi away`:''}</div></div><button class="btn" onclick="closeModal()">Close</button></div>
-<div style="margin-top:6px"><span class="badge b-${esc(r.tier)}">${esc(r.tier)}</span> ${r.opp?'<span class="badge b-opp">Opportunity</span>':''} <span class="muted">Last verified ${esc(r['Last Verified Date'])}</span></div>
-<div class="grid">
-${f('Property status',esc(r.prop))}${f('Location type',esc(r['Location Type']))}${f('Priority',esc(r['Priority']))}
-${f('Property owner',esc(r['Property Owner']))}${f('Parcel ID',esc(r['Parcel ID']))}${f('Land area (ac)',esc(r['Land Area (AC)']))}
-${f('Building (sf)',esc(r['Space Size (sqft)']))}${f('Last sold',esc([r['Last Sold Date'],r['Sold Price']?('$'+Number(num(r['Sold Price'])).toLocaleString()):''].filter(Boolean).join(' · ')))}${f('Denomination / language',esc([r['Denomination'],r['Language']].filter(Boolean).join(' · ')))}
-${f('Service time',esc(r['Service Time']))}${f('Website',link(r['Website']))}${f('Source',link(r['Source URL']))}
-</div>
-${f('Research notes',esc(r['Notes (research)']))}
-${contacts?`<div style="margin-top:8px">${f('Contacts',contacts)}</div>`:''}
-<div style="margin-top:8px"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((r['Address']||'')+', '+(r.city||'')+', GA')}" target="_blank" rel="noopener">Open in Google Maps</a> · <a href="${dir}" target="_blank" rel="noopener">Directions</a>${r.lat!=null?` · <a href="#" onclick="closeModal();setCenter(${r.lat},${r.lng},'${esc(r.name).replace(/'/g,'')}');return false">Find churches near here</a>`:''}</div>
-<div class="track">
-<div><span class="muted">Visit status</span><select id="tStatus">${VISIT.map(s=>`<option ${s===(t.status||'Not contacted')?'selected':''}>${s}</option>`).join('')}</select></div>
-<div><span class="muted">Visit date</span><input type="date" id="tVisit" value="${esc(t.visit||'')}"></div>
-<div><span class="muted">Follow-up date</span><input type="date" id="tFollow" value="${esc(t.follow||'')}"></div>
-<div><span class="muted">Contact person</span><input id="tContact" value="${esc(t.contact||'')}"></div>
-<textarea id="tNotes" placeholder="My visit notes (saved in this browser)">${esc(t.notes||'')}</textarea>
-<div><button class="btn primary" onclick="saveTrack('${esc(r.id)}')">Save my notes</button></div>
-</div>`;
-document.getElementById('modal').classList.add('show');
-if(markers[id]&&r.lat!=null){map.setView([r.lat,r.lng],Math.max(map.getZoom(),14))}
-}
-function closeModal(){document.getElementById('modal').classList.remove('show')}
-document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
-function saveTrack(id){track[id]={status:document.getElementById('tStatus').value,visit:document.getElementById('tVisit').value,follow:document.getElementById('tFollow').value,contact:document.getElementById('tContact').value,notes:document.getElementById('tNotes').value,updated:new Date().toISOString()};saveStore(track);closeModal();render()}
-
-function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click()}
-const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-document.getElementById('exportCsv').onclick=()=>{const v=visible();const cols=['Church ID','Name','Address','City','County','Zip','Verification Tier','Property Status','Priority','Property Owner','Parcel ID','Land Area (AC)','Website','Latitude','Longitude'];
-const extra=center?['Miles from center']:[];
-download('churches.csv',[cols.concat(extra,['My visit status','My follow-up','My notes']).map(csvCell).join(',')].concat(v.map(r=>cols.map(c=>csvCell(r[c])).concat(center?[csvCell(fmtMi(r.dist))]:[]).concat([visitOf(r),(track[r.id]||{}).follow,(track[r.id]||{}).notes].map(csvCell)).join(','))).join('\n'))};
-document.getElementById('exportTrack').onclick=()=>{download('my-visit-notes.csv',['Church ID,Name,Status,Visit date,Follow-up,Contact,Notes,Updated'].concat(Object.entries(track).map(([id,t])=>[id,(rows.find(r=>r.id===id)||{}).name,t.status,t.visit,t.follow,t.contact,t.notes,t.updated].map(csvCell).join(','))).join('\n'))};
-load();
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<script type="module" src="app.js?v=20261202b"></script>
 </body>
 </html>
