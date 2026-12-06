@@ -128,6 +128,18 @@ a{color:var(--accent)}
 .hist li{margin:3px 0}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}
 .tbl td,.tbl th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+/* church info edits */
+.b-edit{background:#ccfbf1;color:#115e59}.b-new{background:#fce7f3;color:#9d174d}
+@media (prefers-color-scheme:dark){.b-edit{background:#134e4a;color:#99f6e4}.b-new{background:#831843;color:#fbcfe8}}
+.edline{font-size:12px;color:var(--muted);margin-top:8px}
+.notes{font-size:13px;white-space:pre-wrap}
+.eform h5{grid-column:1/-1;margin:10px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:3px}
+.eform h5:first-child{margin-top:0}
+.pinbtns{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.err{color:var(--opp);font-size:12px;margin-top:2px}
+.inp.bad,.sel.bad{border-color:var(--opp);box-shadow:0 0 0 1px var(--opp)}
+.sh-foot{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:1}
+.chg{margin-top:6px}.chg td{vertical-align:top;font-size:12px;word-break:break-word}.chg td:first-child{white-space:nowrap;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 14px;border-radius:10px;z-index:5000;font-size:13px;display:none;max-width:90vw;text-align:center}
 
 @media (max-width:860px){
@@ -150,6 +162,7 @@ a{color:var(--accent)}
  .chip{padding:5px 11px;font-size:13px}
  .btn{padding:8px 12px}
  .legend{font-size:11px;padding:6px 8px}
+ .eform .inp,.eform .sel{font-size:16px;padding:8px}
 }
 </style>
 </head>
@@ -182,6 +195,8 @@ a{color:var(--accent)}
     <div class="who"><b id="whoName"></b><div class="muted" id="whoEmail"></div><div class="muted" id="whoRole"></div></div>
     <button id="mTeam" hidden>Team members</button>
     <button id="mData" hidden>Update church data</button>
+    <button id="mPending" hidden>Pending edits</button>
+    <button id="mAdd">+ Add a new church</button>
     <button id="mExport">Export list (CSV)</button>
     <button id="mExportVisits">Export visit records (CSV)</button>
     <button id="mOut">Sign out</button>
@@ -231,6 +246,6 @@ a{color:var(--accent)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
-<script type="module" src="app.js?v=20261202b"></script>
+<script type="module" src="app.js?v=20261206a"></script>
 </body>
 </html>
